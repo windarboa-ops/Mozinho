@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Para Você ♥</title>
+
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* ── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --bg:        #0a0a12;
+      --bg2:       #10101e;
+      --card:      #16162a;
+      --border:    #2a2a4a;
+      --rose:      #e8547a;
+      --rose-soft: #ff8fa8;
+      --gold:      #f0c060;
+      --text:      #e8e0f0;
+      --muted:     #8880a8;
+      --radius:    18px;
+    }
+
+    /* ── RESET ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Georgia', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── STARS BACKGROUND ────────────────────────────────── */
+    #stars {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 10%, #0d1a2e 0%, transparent 55%),
+        var(--bg);
+    }
+    #stars::before, #stars::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 50% 10%, rgba(255,255,255,.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 60% 45%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 65%, rgba(255,255,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 30%, rgba(255,255,255,.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 70%, rgba(255,255,255,.5) 0%, transparent 100%);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    #stars::after {
+      background-image:
+        radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 90%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 85% 25%, rgba(255,255,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 55%, rgba(255,255,255,.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 75%, rgba(255,255,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 20% 40%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 65% 20%, rgba(255,255,255,.5) 0%, transparent 100%);
+      animation-delay: 2s;
+    }
+    @keyframes twinkle {
+      from { opacity: .5; } to { opacity: 1; }
+    }
+
+    /* ── LAYOUT ──────────────────────────────────────────── */
+    .page { position: relative; z-index: 1; }
+
+    section {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+    }
+
+    .floating-hearts {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .fh {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatUp 6s ease-in infinite;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(0) scale(.8); }
+      20%  { opacity: .7; }
+      80%  { opacity: .4; }
+      100% { opacity: 0; transform: translateY(-110vh) scale(1.2); }
+    }
+
+    .eyebrow {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      font-size: .85rem;
+      letter-spacing: .2em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 0 60px rgba(232,84,122,.3);
+      margin-bottom: 16px;
+    }
+    h1 span { color: var(--rose); }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      font-style: italic;
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .scroll-hint {
+      font-size: .75rem;
+      letter-spacing: .18em;
+      color: var(--muted);
+      text-transform: uppercase;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+    /* ── CARD ────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+
+    .section-label {
+      font-size: .75rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      color: #fff;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.8;
+      font-size: .98rem;
+      margin-bottom: 32px;
+    }
+
+    /* ── BUTTONS ─────────────────────────────────────────── */
+    .btn-group {
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 50px;
+      border: none;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, opacity .15s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose) 0%, #c23060 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 28px rgba(232,84,122,.4);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 8px 36px rgba(232,84,122,.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--rose-soft);
+      border: 1.5px solid var(--rose);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(232,84,122,.08);
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c8922a 0%, var(--gold) 100%);
+      color: #1a1000;
+      font-weight: 700;
+      box-shadow: 0 6px 24px rgba(240,192,96,.3);
+    }
+    .btn-gold:hover:not(:disabled) {
+      box-shadow: 0 8px 32px rgba(240,192,96,.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #3a60c8 0%, #6090f0 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 24px rgba(80,120,240,.3);
+    }
+    .btn-blue:hover:not(:disabled) {
+      box-shadow: 0 8px 32px rgba(80,120,240,.5);
+      transform: translateY(-2px);
+    }
+
+    /* ── TOAST ───────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--card);
+      border: 1px solid var(--rose);
+      border-radius: 50px;
+      padding: 14px 28px;
+      font-size: .9rem;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,.6);
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .4s;
+      opacity: 0;
+      z-index: 999;
+      text-align: center;
+      max-width: 90vw;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── RESPONSE OVERLAY ────────────────────────────────── */
+    #overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(10,10,18,.92);
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    #overlay.active { display: flex; }
+
+    .overlay-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px 32px;
+      max-width: 420px; width: 90%;
+      text-align: center;
+      animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.8); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .overlay-box .big-emoji { font-size: 4rem; margin-bottom: 20px; }
+    .overlay-box h3 { font-size: 1.6rem; color: #fff; margin-bottom: 12px; }
+    .overlay-box p  { color: var(--muted); font-style: italic; line-height: 1.7; margin-bottom: 28px; }
+    .btn-close {
+      background: var(--border); color: var(--muted); border: none;
+      padding: 12px 28px; border-radius: 50px; font-size: .9rem;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-close:hover { background: #2a2a5a; }
+
+    /* ── DIVIDER ─────────────────────────────────────────── */
+    .divider {
+      width: 1px;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, var(--border), transparent);
+      margin: 0 auto;
+    }
+
+    /* ── LETTER SECTION ──────────────────────────────────── */
+    #carta .card {
+      text-align: left;
+    }
+    .letter-text {
+      font-style: italic;
+      color: var(--text);
+      line-height: 1.9;
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+    .letter-sig {
+      color: var(--rose-soft);
+      font-size: .95rem;
+      font-style: italic;
+    }
+
+    /* ── FUTURE SECTION ──────────────────────────────────── */
+    .future-item {
+      display: flex; align-items: flex-start; gap: 16px;
+      text-align: left; margin-bottom: 20px;
+    }
+    .future-icon { font-size: 1.6rem; flex-shrink: 0; margin-top: 2px; }
+    .future-text { color: var(--muted); font-style: italic; line-height: 1.7; font-size: .96rem; }
+    .future-text strong { color: var(--text); font-style: normal; }
+
+    /* ── SAUDADES SECTION ────────────────────────────────── */
+    #saudades { border-top: 1px solid var(--border); }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      text-align: center; padding: 28px 20px;
+      font-size: .78rem; color: var(--muted);
+      position: relative; z-index: 1;
+      font-style: italic;
+    }
+
+    /* ── CONFIG NOTICE ───────────────────────────────────── */
+    .config-box {
+      background: rgba(240,192,96,.07);
+      border: 1px solid rgba(240,192,96,.25);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 24px;
+      font-size: .82rem;
+      color: var(--gold);
+      text-align: left;
+      line-height: 1.6;
+    }
+    .config-box strong { display: block; margin-bottom: 6px; }
+    .config-box code {
+      background: rgba(240,192,96,.12);
+      border-radius: 4px; padding: 1px 6px;
+      font-size: .8rem;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+      .overlay-box { padding: 36px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- ════════════════════════════════════════════════════ -->
+<!-- OVERLAY DE RESPOSTA                                  -->
+<!-- ════════════════════════════════════════════════════ -->
+<div id="overlay">
+  <div class="overlay-box">
+    <div class="big-emoji" id="ol-emoji">💕</div>
+    <h3 id="ol-title">Obrigado</h3>
+    <p id="ol-msg">Sua resposta foi enviada com amor.</p>
+    <button class="btn-close" onclick="closeOverlay()">Fechar ✕</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<div class="page">
+
+  <!-- ══ HERO ══════════════════════════════════════════════ -->
+  <section id="hero">
+    <div class="floating-hearts" id="fhearts"></div>
+
+    <div class="eyebrow">✦ uma mensagem para você ✦</div>
+    <h1>Você ainda é<br><span>tudo pra mim.</span></h1>
+    <p class="subtitle">
+      Às vezes o amor não termina — ele só espera o momento certo.
+    </p>
+
+    <a href="#carta" class="scroll-hint">↓ &nbsp; role para ler &nbsp; ↓</a>
+  </section>
+
+  <!-- ══ CARTA ══════════════════════════════════════════════ -->
+  <section id="carta">
+    <div class="card">
+      <div class="section-label">✉ Carta para você</div>
+      <h2>Do fundo do coração</h2>
+
+      <!-- ✏️ DARWIN: substitua o texto abaixo pela sua carta pessoal -->
+      <div class="letter-text">
+        <p>Amor,</p><br>
+        <p>
+          Eu sei que as coisas não saíram como a gente planeou. Mas o que sinto
+          por você não mudou — e nunca vai mudar. Cada momento que passamos juntos
+          ficou gravado em mim, e penso nisso todo dia.
+        </p><br>
+        <p>
+          Não vou te pedir nada agora que você não esteja pronta para dar.
+          Só quero que você saiba: quando a vida nos permitir, eu quero construir
+          um futuro com você. Do jeito certo, do nosso jeito, com 4 bebes, duas Anifas e dois Darwins.
+          quero poder contar para as crianças que a mamae e o papai se amam desde a adolescencia,
+          você disse que da para criar um livro com a nossa história de amor, pois eu quero adicionar mais coisas lindas nesse livro, 
+          eu amo muito você e sempre irei amar, sla e muita coisa para dizer, a gente vai dando abraços, beijinhos na testa, e um dia a gente estara no altar colocando alianças,
+          dando um beijo de amor, você sempre quis casar comigo desde mais nova e eu tambem quero casar com você,
+          coisas que eu amo em você:Sua beleza, sua inteligencia, seu carinho, seu amor, sua amizade, sua bondade,tem muita coisa para falar mas ainda nao seria o suficiente.
+          Sobre acentuaçoes, nao da muito para colocar acentos aqui.
+        </p><br>
+        <p>Te amo do tamanho do tempo que a gente tem pela frente.</p>
+      </div>
+
+      <div class="letter-sig">Com carinho, Darwin 🌙</div>
+    </div>
+  </section>
+
+  <!-- ══ NOSSO FUTURO ════════════════════════════════════════ -->
+  <section id="futuro">
+    <div class="card">
+      <div class="section-label">🌸 Nosso futuro</div>
+      <h2>O que eu sonho<br>pra gente</h2>
+
+      <!-- ✏️ DARWIN: personalize esses sonhos -->
+      <div style="margin: 24px 0;">
+        <div class="future-item">
+          <span class="future-icon">🏠</span>
+          <span class="future-text"><strong>Uma casa nossa</strong> — grande que seja, mas nossa, onde eu faça café de manhã e você ainda esteja de olhos fechados e as crianças gritando mae.</span>
+        </div>
+        <div class="future-item">
+          <span class="future-icon">🌅</span>
+          <span class="future-text"><strong>Viagens juntos</strong> — ver o pôr do sol em lugares que a gente ainda nem conhece, mas vai conhecer.</span>
+        </div>
+        <div class="future-item">
+          <span class="future-icon">💍</span>
+          <span class="future-text"><strong>Casar com você</strong> — não é pressa, é certeza. Quando o momento chegar, quero ser eu do seu lado.</span>
+        </div>
+        <div class="future-item">
+          <span class="future-icon">⭐</span>
+          <span class="future-text"><strong>Envelhecer juntos</strong> — rir das histórias malucas que a gente vai viver e lembrar que o amor sempre valeu e rir de coisas aleatorias mas dessa vez no nosso carro.</span>
+        </div>
+      </div>
+
+      <p style="font-size:.85rem; color:var(--muted); font-style:italic; margin-bottom:28px;">
+        Você acredita que a gente tem futuro?
+      </p>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="responder('sim')">
+          💍 Sim, eu acredito no nosso futuro
+        </button>
+        <button class="btn btn-secondary" onclick="responder('talvez')">
+          🌸 Talvez… preciso de tempo
+        </button>
+        <button class="btn btn-secondary" onclick="responder('nao_sei')">
+          🤍 Não sei ainda, mas ainda gosto de você
+        </button>
+      </div>
+
+      <div class="config-box">
+        <strong>✅ EmailJS configurado!</strong>
+        As notificações chegam no e-mail <code>windarboa@gmail.com</code> quando ela clicar nos botões.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SAUDADES / TRISTE ══════════════════════════════════ -->
+  <section id="saudades">
+    <div class="card">
+      <div class="section-label">🫀 Está sentindo algo?</div>
+      <h2>Qualquer hora<br>que precisar</h2>
+      <p>
+        Se bater saudade, se for algo sem sentido, se a vida pesou um pouco — não precisa guardar sozinha.
+        Só clique e eu já vou saber.
+      </p>
+
+      <div class="btn-group">
+        <button class="btn btn-gold" onclick="avisar('saudade')">
+          ❤️ Estou com saudades de você
+        </button>
+        <button class="btn btn-blue" onclick="avisar('triste')">
+          💬 Preciso falar com você
+        </button>
+      </div>
+
+      <!-- Mensagem carinhosa enquanto aguarda resposta -->
+      <div id="waiting-msg" style="display:none; margin-top:28px; padding:20px; border-radius:12px; background:rgba(232,84,122,.07); border:1px solid rgba(232,84,122,.15);">
+        <p style="color:var(--rose-soft); font-style:italic; line-height:1.8; font-size:.95rem;">
+          Eu já sei que você pensou em mim. 🌙<br>
+          Logo estarei aqui, pode contar comigo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</div><!-- .page -->
+
+<footer>
+  feito com amor · só para você tchutchuca ♥
+</footer>
+
+
+<!-- ════════════════════════════════════════════════════ -->
+<!-- SCRIPT                                               -->
+<!-- ════════════════════════════════════════════════════ -->
+<script>
+
+  // ── EMAILJS CONFIG ─────────────────────────────────────
+  // ✅ EmailJS configurado!
+  const EMAILJS_SERVICE_ID  = 'service_5ulu1ji';
+  const EMAILJS_TEMPLATE_ID = 'template_fr42in7';
+  const EMAILJS_PUBLIC_KEY  = 'LV115awcopI8zXm1D';
+  // ───────────────────────────────────────────────────────
+
+
+  // ── CORAÇÕES FLUTUANTES ────────────────────────────────
+  const fh = document.getElementById('fhearts');
+  const emojis = ['❤️','💕','💖','🌹','✨','💗','🌸'];
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement('div');
+    d.className = 'fh';
+    d.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    d.style.cssText = `
+      left: ${Math.random()*100}%;
+      bottom: -40px;
+      font-size: ${.9 + Math.random()*1.2}rem;
+      animation-delay: ${Math.random()*6}s;
+      animation-duration: ${5 + Math.random()*4}s;
+    `;
+    fh.appendChild(d);
+  }
+
+  // ── TOAST ──────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3800);
+  }
+
+  // ── OVERLAY ────────────────────────────────────────────
+  function openOverlay(emoji, title, msg) {
+    document.getElementById('ol-emoji').textContent  = emoji;
+    document.getElementById('ol-title').textContent  = title;
+    document.getElementById('ol-msg').textContent    = msg;
+    document.getElementById('overlay').classList.add('active');
+  }
+  function closeOverlay() {
+    document.getElementById('overlay').classList.remove('active');
+  }
+
+  // ── ENVIO EMAIL ────────────────────────────────────────
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+
+  function enviarEmail(mensagem) {
+    return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      subject: mensagem,
+      message: mensagem,
+      name:    'Site Romântico',
+      email:   'windarboa@gmail.com',
+    });
+  }
+
+  // ── RESPOSTA FUTURO ────────────────────────────────────
+  const respostas = {
+    sim: {
+      emoji: '💍',
+      title: 'Meu coração está cheio! ♥',
+      msg:   'Ela disse que acredita no nosso futuro. Cuide bem desse amor.',
+      overlay_emoji: '💍',
+      overlay_title: 'Você me faz tão feliz! 🥺',
+      overlay_msg:   'Obrigado por acreditar na gente. Eu cuido desse futuro com tudo que eu sou.'
+    },
+    talvez: {
+      emoji: '🌸',
+      title: 'Ela precisa de tempo.',
+      msg:   'Ela disse: talvez, preciso de tempo. Esteja por perto com paciência.',
+      overlay_emoji: '🌸',
+      overlay_title: 'Tudo bem, eu espero.',
+      overlay_msg:   'Não tem pressa. Estarei aqui quando você estiver pronta.'
+    },
+    nao_sei: {
+      emoji: '🤍',
+      title: 'Ela ainda gosta de você.',
+      msg:   'Ela não sabe ainda, mas ainda gosta de você. Dê espaço e seja gentil.',
+      overlay_emoji: '🤍',
+      overlay_title: 'Já é muito para mim.',
+      overlay_msg:   'Saber que você ainda gosta de mim é o suficiente por agora. Obrigado.'
+    }
+  };
+
+  function responder(tipo) {
+    const r = respostas[tipo];
+    const assunto  = `💌 Ela respondeu sobre o futuro de vocês — ${r.emoji}`;
+    const mensagem = r.msg;
+
+    enviarEmail(assunto + ' — ' + mensagem)
+      .catch(() => {});  // silencia erro se não configurado
+
+    openOverlay(r.overlay_emoji, r.overlay_title, r.overlay_msg);
+    showToast('Sua resposta chegou ao coração dele 💕');
+
+    // Desabilita botões após resposta
+    document.querySelectorAll('#futuro .btn').forEach(b => b.disabled = true);
+  }
+
+  // ── AVISOS DE SAUDADE / TRISTEZA ──────────────────────
+  const avisos = {
+    saudade: {
+      assunto:  '❤️ Ela está com saudades de você!',
+      mensagem: 'Ela clicou no botão "Estou com saudades". Dê um oi para ela!',
+      toast:    'Aviso enviado — ele já sabe que você sentiu falta 💕',
+    },
+    triste: {
+      assunto:  '💬 Ela precisa falar com você — agora!',
+      mensagem: 'Ela clicou no botão "Preciso falar com você". Entre em contato urgente!',
+      toast:    'Aviso enviado — ele vai falar com você em breve 🤍',
+    }
+  };
+
+  function avisar(tipo) {
+    const a = avisos[tipo];
+
+    enviarEmail(a.assunto + ' — ' + a.mensagem)
+      .catch(() => {});
+
+    showToast(a.toast);
+    document.getElementById('waiting-msg').style.display = 'block';
+
+    document.querySelectorAll('#saudades .btn').forEach(b => b.disabled = true);
+    setTimeout(() => {
+      document.querySelectorAll('#saudades .btn').forEach(b => b.disabled = false);
+    }, 30000); // reativa após 30s para não spam
+  }
+
+</script>
+</body>
+</html>
